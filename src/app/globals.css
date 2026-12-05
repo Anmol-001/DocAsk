@@ -2,101 +2,119 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: var(--font-inter), sans-serif; /* Using Inter as default body font from layout */
-}
+/*
+  DocAsk design tokens.
 
+  Concept: a highlighter on a page. The interface is ink on paper; the
+  highlighter yellow is reserved for things that came from the user's PDF
+  (page citations, highlighted passages). Values are "H S% L%" so they work
+  with Tailwind's hsl(var(--token) / <alpha>) colour helpers.
+*/
 @layer base {
   :root {
-    --background: 257 67% 97%; /* Light Lavender #F1F0FA */
-    --foreground: 240 10% 20%; /* Darker for better contrast */
+    color-scheme: light;
 
-    --card: 0 0% 100%; /* White cards */
-    --card-foreground: 240 10% 20%;
+    --background: 220 15.8% 96.3%; /* paper #F4F5F7 */
+    --foreground: 220 28.1% 12.5%; /* ink #171D29 */
+
+    --card: 0 0% 100%; /* sheet #FFFFFF */
+    --card-foreground: 220 28.1% 12.5%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 20%;
+    --popover-foreground: 220 28.1% 12.5%;
 
-    --primary: 247 68% 68%; /* Moderate Violet #8074E8 */
-    --primary-foreground: 0 0% 100%; /* White */
+    --primary: 220 28.1% 12.5%; /* ink buttons */
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 250 60% 93%; /* Lighter violet */
-    --secondary-foreground: 247 68% 50%; /* Darker violet for text on secondary */
+    --secondary: 218 21.1% 92.5%; /* #E8EBF0 */
+    --secondary-foreground: 220 28.1% 12.5%;
 
-    --muted: 250 50% 90%; /* Slightly grayer muted */
-    --muted-foreground: 240 5% 45%; /* Muted gray text */
+    --muted: 220 18.7% 93.7%; /* #ECEEF2 */
+    --muted-foreground: 219 13% 39.2%; /* graphite #576071 */
 
-    --accent: 353 71% 68%; /* Soft Pink #E87480 */
-    --accent-foreground: 0 0% 100%; /* White */
+    --accent: 218 21.1% 92.5%; /* hover fill #E8EBF0 */
+    --accent-foreground: 220 28.1% 12.5%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 4 63% 46.7%; /* #C2362C */
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 250 30% 88%; /* Light violet-gray border */
-    --input: 0 0% 100%; /* White input background */
-    --ring: 247 68% 68%; /* Primary color for rings */
+    --border: 218 17.5% 87.6%; /* rule #DADEE5 */
+    --input: 219 10.4% 56.7%; /* control edge #858D9C, 3:1 on paper and sheet */
+    --ring: 220 28.1% 12.5%;
 
-    --radius: 0.5rem;
+    --highlight: 49 100% 67.6%; /* highlighter #FFE15A */
+    --highlight-foreground: 220 28.1% 12.5%;
+    --success: 150 62.7% 29.4%; /* #1C7A4B */
+    --warning: 39 100% 27.1%; /* #8A5A00 */
 
-    --chart-1: 247 68% 68%;
-    --chart-2: 353 71% 68%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    --radius: 0.625rem;
 
-    --sidebar-background: 250 60% 96%;
-    --sidebar-foreground: 240 10% 20%;
-    --sidebar-primary: 247 68% 68%;
+    --chart-1: 220 28.1% 12.5%;
+    --chart-2: 49 100% 67.6%;
+    --chart-3: 219 13% 39.2%;
+    --chart-4: 150 62.7% 29.4%;
+    --chart-5: 4 63% 46.7%;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 220 28.1% 12.5%;
+    --sidebar-primary: 220 28.1% 12.5%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 353 71% 68%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 250 30% 88%;
-    --sidebar-ring: 247 68% 68%;
+    --sidebar-accent: 218 21.1% 92.5%;
+    --sidebar-accent-foreground: 220 28.1% 12.5%;
+    --sidebar-border: 218 17.5% 87.6%;
+    --sidebar-ring: 220 28.1% 12.5%;
   }
 
   .dark {
-    --background: 247 20% 12%; /* Dark Violet/Blue #1C1B2A */
-    --foreground: 257 30% 90%; /* Light Lavender Gray #DCD9F0 */
+    color-scheme: dark;
 
-    --card: 247 20% 16%; /* Slightly Lighter Dark Violet #232233 */
-    --card-foreground: 257 30% 90%;
+    --background: 220 27.3% 8.6%; /* night #10141C */
+    --foreground: 223 17.9% 92.4%; /* #E8EAEF */
 
-    --popover: 247 20% 16%;
-    --popover-foreground: 257 30% 90%;
+    --card: 220 24.6% 12%; /* sheet #171C26 */
+    --card-foreground: 223 17.9% 92.4%;
 
-    --primary: 247 68% 75%; /* Brighter Violet #9A8EEF */
-    --primary-foreground: 247 20% 10%; /* Very Dark for contrast */
+    --popover: 219 23.9% 13.9%; /* #1B212C */
+    --popover-foreground: 223 17.9% 92.4%;
 
-    --secondary: 247 30% 25%; /* Muted Dark Violet */
-    --secondary-foreground: 257 30% 90%;
+    --primary: 223 17.9% 92.4%;
+    --primary-foreground: 220 27.3% 8.6%;
 
-    --muted: 247 25% 22%; /* Darker muted */
-    --muted-foreground: 257 20% 65%; /* Muted Lavender Gray */
+    --secondary: 219 22.2% 17.6%; /* #232A37 */
+    --secondary-foreground: 223 17.9% 92.4%;
 
-    --accent: 353 71% 75%; /* Brighter Pink #EF9A9A */
-    --accent-foreground: 353 20% 10%; /* Very Dark for contrast */
+    --muted: 220 23.1% 15.3%; /* #1E2430 */
+    --muted-foreground: 219 14.8% 65.5%; /* #9AA3B4 */
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
+    --accent: 220 22.1% 18.6%; /* #252C3A */
+    --accent-foreground: 223 17.9% 92.4%;
 
-    --border: 247 20% 28%; /* Dark violet border */
-    --input: 247 20% 20%; /* Dark violet input background */
-    --ring: 247 68% 75%; /* Primary color for rings */
-    
-    --chart-1: 247 68% 75%;
-    --chart-2: 353 71% 75%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --destructive: 4 77.1% 65.7%; /* #EB6E64 */
+    --destructive-foreground: 220 27.3% 8.6%;
 
-    --sidebar-background: 247 20% 14%;
-    --sidebar-foreground: 257 30% 90%;
-    --sidebar-primary: 247 68% 75%;
-    --sidebar-primary-foreground: 247 20% 10%;
-    --sidebar-accent: 353 71% 75%;
-    --sidebar-accent-foreground: 353 20% 10%;
-    --sidebar-border: 247 20% 28%;
-    --sidebar-ring: 247 68% 75%;
+    --border: 219 20.8% 18.8%; /* #262D3A */
+    --input: 221 13.2% 46.1%; /* #667085 */
+    --ring: 223 17.9% 92.4%;
+
+    --highlight: 49 87.6% 62.2%; /* #F3D34A */
+    --highlight-foreground: 220 27.3% 8.6%;
+    --success: 151 49.8% 53.1%; /* #4CC38A */
+    --warning: 40 75% 60.8%; /* #E6B450 */
+
+    --chart-1: 223 17.9% 92.4%;
+    --chart-2: 49 87.6% 62.2%;
+    --chart-3: 219 14.8% 65.5%;
+    --chart-4: 151 49.8% 53.1%;
+    --chart-5: 4 77.1% 65.7%;
+
+    --sidebar-background: 220 24.6% 12%;
+    --sidebar-foreground: 223 17.9% 92.4%;
+    --sidebar-primary: 223 17.9% 92.4%;
+    --sidebar-primary-foreground: 220 27.3% 8.6%;
+    --sidebar-accent: 220 22.1% 18.6%;
+    --sidebar-accent-foreground: 223 17.9% 92.4%;
+    --sidebar-border: 219 20.8% 18.8%;
+    --sidebar-ring: 223 17.9% 92.4%;
   }
 }
 
@@ -104,8 +122,56 @@ body {
   * {
     @apply border-border;
   }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
-    @apply bg-background text-foreground;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    @apply bg-background font-sans text-foreground antialiased;
+    font-feature-settings: "kern" 1, "calt" 1;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: hsl(var(--highlight) / 0.7);
+    color: hsl(var(--highlight-foreground));
+  }
+}
+
+@layer utilities {
+  /* Instrument Sans has a width axis (75–100%). Headings use it semi-condensed. */
+  .font-condensed {
+    font-stretch: 85%;
+  }
+
+  /* A highlighter mark behind inline text. */
+  .highlight-mark {
+    background-image: linear-gradient(
+      100deg,
+      hsl(var(--highlight) / 0.78) 0,
+      hsl(var(--highlight) / 0.95) 45%,
+      hsl(var(--highlight) / 0.82) 100%
+    );
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    border-radius: 0.2em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    padding: 0.05em 0.15em;
+    margin: 0 -0.15em;
+    color: hsl(var(--highlight-foreground));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

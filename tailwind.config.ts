@@ -17,9 +17,13 @@ export default {
     },
     extend: {
       fontFamily: {
-        body: ['var(--font-inter)', 'Inter', 'sans-serif'],
-        headline: ['var(--font-space-grotesk)', 'Space Grotesk', 'sans-serif'],
-        code: ['monospace'],
+        // Interface voice: navigation, controls, headings and the user's own questions.
+        sans: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        // Document voice: answers, quoted passages and anything read from a PDF.
+        serif: ['var(--font-serif)', 'Georgia', 'ui-serif', 'serif'],
+        body: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        headline: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        code: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       colors: {
         background: 'hsl(var(--background))',
@@ -52,6 +56,12 @@ export default {
           DEFAULT: 'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))',
         },
+        highlight: {
+          DEFAULT: 'hsl(var(--highlight))',
+          foreground: 'hsl(var(--highlight-foreground))',
+        },
+        success: 'hsl(var(--success))',
+        warning: 'hsl(var(--warning))',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
@@ -95,10 +105,21 @@ export default {
             height: '0',
           },
         },
+        // A highlighter pen pulled across a line of text (landing page only).
+        'highlight-sweep': {
+          from: { backgroundSize: '0% 100%' },
+          to: { backgroundSize: '100% 100%' },
+        },
+        'dot-pulse': {
+          '0%, 80%, 100%': { opacity: '0.25' },
+          '40%': { opacity: '1' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'highlight-sweep': 'highlight-sweep 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.5s both',
+        'dot-pulse': 'dot-pulse 1.2s ease-in-out infinite',
       },
     },
   },

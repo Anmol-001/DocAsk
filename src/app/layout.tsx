@@ -1,23 +1,44 @@
-import type { Metadata } from 'next';
-import { Inter as FontInter, Space_Grotesk as FontSpaceGrotesk } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import localFont from 'next/font/local';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
 import { AuthProvider } from '@/components/auth/AuthProvider';
+import { ThemeProvider } from '@/components/theme/ThemeProvider';
+import { themeInitScript } from '@/lib/theme';
 
-const fontInter = FontInter({
-  subsets: ['latin'],
-  variable: '--font-inter',
+// Fonts are self-hosted (SIL Open Font License, see ./fonts) so builds never depend on
+// reaching Google Fonts.
+const fontSans = localFont({
+  src: './fonts/InstrumentSans-Variable.woff2',
+  variable: '--font-sans',
+  weight: '400 700',
+  style: 'normal',
+  display: 'swap',
+  declarations: [{ prop: 'font-stretch', value: '75% 100%' }],
 });
 
-const fontSpaceGrotesk = FontSpaceGrotesk({
-  subsets: ['latin'],
-  variable: '--font-space-grotesk',
+const fontSerif = localFont({
+  src: [
+    { path: './fonts/Newsreader-Variable.woff2', weight: '200 800', style: 'normal' },
+    { path: './fonts/Newsreader-Italic-Variable.woff2', weight: '200 800', style: 'italic' },
+  ],
+  variable: '--font-serif',
+  display: 'swap',
+  adjustFontFallback: 'Times New Roman',
+  preload: false,
 });
 
 export const metadata: Metadata = {
   title: 'DocAsk',
-  description: 'Upload PDFs and ask questions about their content.',
+  description: 'Upload a PDF, ask questions about it, and see the page every answer came from.',
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F4F5F7' },
+    { media: '(prefers-color-scheme: dark)', color: '#10141C' },
+  ],
 };
 
 export default function RootLayout({
@@ -28,23 +49,21 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Google Fonts links are kept as per instructions if needed, but next/font is preferred */}
-        <link rel="preconnect" href="https://fonts.googleapis.com"/>
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous"/>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body
         className={cn(
-          "min-h-screen bg-background font-body antialiased",
-          fontInter.variable,
-          fontSpaceGrotesk.variable
+          "min-h-screen bg-background font-sans antialiased",
+          fontSans.variable,
+          fontSerif.variable
         )}
       >
-        <AuthProvider>
-          {children}
-          <Toaster />
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            {children}
+            <Toaster />
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
