@@ -1,36 +1,22 @@
-import dotenv from 'dotenv';
-dotenv.config();
+// Must stay the first import: it loads .env before other modules read process.env.
+import './config/env';
 
-import express from 'express';
-import cors from 'cors';
 import { connectDB } from './config/db';
-import documentRoutes from './routes/documentRoutes';
-import retrievalRoutes from './routes/retrievalRoutes';
-import qaRoutes from './routes/qaRoutes';
-import authRoutes from './routes/authRoutes';
+import { createApp } from './app';
+import { IngestionService } from './services/ingestionService';
 
-const app = express();
-const PORT = process.env.PORT || 3001;
-
-// Middleware
-app.use(cors({
-  allowedHeaders: ['Content-Type', 'Authorization']
-}));
-app.use(express.json());
-
-// Connect to MongoDB
-connectDB();
-
-// API Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/documents', documentRoutes);
-app.use('/api/retrieval', retrievalRoutes);
-app.use('/api/qa', qaRoutes);
-
-// Basic Route
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', message: 'DocAsk API is running' });
+// PDF processing runs in the background after the upload response is sent. By default Node
+// exits on any unhandled promise rejection, which would take the server down for every user
+// because of one bad file. Log it instead; each upload still records its own failure.
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled promise rejection:', reason);
 });
+
+const PORT = process.env.PORT || 3001;
+const app = createApp();
+
+// Connect to MongoDB, then fail any documents whose processing was cut off by a restart.
+connectDB().then(() => IngestionService.startInterruptedDocumentSweeps());
 
 app.listen(Number(PORT), '0.0.0.0', () => {
   console.log(`Server is running on port ${PORT}`);

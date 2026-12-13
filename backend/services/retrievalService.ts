@@ -12,6 +12,48 @@ export interface RetrievalResult {
   score: number;
 }
 
+/**
+ * The $vectorSearch pipeline for one query.
+ *
+ * When a document is given (every Q&A request), the index pre-filter uses only documentId,
+ * so search works whether or not the Atlas index also declares userId as a filter field
+ * (the README's index definition did not, which makes a userId pre-filter fail).
+ * Ownership is still enforced: a $match on userId follows the search.
+ * Searching all of a user's documents needs userId declared as a filter field.
+ */
+export function buildVectorSearchPipeline(queryVector: number[], userId: string, topK: number, documentId?: string): any[] {
+  const userObjectId = new mongoose.Types.ObjectId(userId);
+  const filter = documentId
+    ? { documentId: new mongoose.Types.ObjectId(documentId) }
+    : { userId: userObjectId };
+
+  return [
+    {
+      $vectorSearch: {
+        index: 'vector_index',
+        path: 'embedding',
+        queryVector,
+        numCandidates: Math.max(topK * 10, 100), // Standard practice: 10x limit
+        limit: topK,
+        filter
+      }
+    },
+    { $match: { userId: userObjectId } },
+    {
+      // Project only the needed fields and the vector search score
+      $project: {
+        _id: 1,
+        documentId: 1,
+        text: 1,
+        pageStart: 1,
+        pageEnd: 1,
+        chunkIndex: 1,
+        score: { $meta: 'vectorSearchScore' }
+      }
+    }
+  ];
+}
+
 export class RetrievalService {
   private embeddingService: EmbeddingService;
   // Make minScore configurable, default to 0.6
@@ -52,42 +94,10 @@ export class RetrievalService {
       throw new Error('Failed to generate query embedding');
     }
 
-    // 2. Build the filter for user/document isolation
-    const filter: any = {
-      userId: new mongoose.Types.ObjectId(userId)
-    };
-    
-    if (documentId) {
-      filter.documentId = new mongoose.Types.ObjectId(documentId);
-    }
-
-    // 3. Execute MongoDB Atlas Vector Search
+    // 2-3. Execute MongoDB Atlas Vector Search, isolated to this user (and document)
     let results: any[];
     try {
-      results = await DocumentChunk.aggregate([
-        {
-          $vectorSearch: {
-            index: 'vector_index',
-            path: 'embedding',
-            queryVector: queryEmbedding,
-            numCandidates: Math.max(topK * 10, 100), // Standard practice: 10x limit
-            limit: topK,
-            filter: filter
-          }
-        },
-        {
-          // Project only the needed fields and the vector search score
-          $project: {
-            _id: 1,
-            documentId: 1,
-            text: 1,
-            pageStart: 1,
-            pageEnd: 1,
-            chunkIndex: 1,
-            score: { $meta: 'vectorSearchScore' }
-          }
-        }
-      ]);
+      results = await DocumentChunk.aggregate(buildVectorSearchPipeline(queryEmbedding, userId, topK, documentId));
     } catch (error) {
       console.error('MongoDB Vector Search failure:', error);
       throw new Error('Failed to execute semantic search');
