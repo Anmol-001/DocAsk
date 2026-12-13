@@ -11,7 +11,7 @@ DocAsk is built on a modern, robust architecture:
 - **Database:** MongoDB Atlas (NoSQL Document Store).
 - **Vector Search:** MongoDB Atlas Vector Search for semantic retrieval.
 - **LLM Orchestration:** LangChain for prompt formatting and QA flows.
-- **AI Models:** Google Gemini (`gemini-3.6-flash` for generation, `text-embedding-004` for embeddings).
+- **AI Models:** Google Gemini (`gemini-3.6-flash` for generation, `gemini-embedding-2` for embeddings).
 - **Authentication:** JWT Bearer tokens securely stored in browser `sessionStorage`.
 
 ## Key Features
@@ -46,7 +46,7 @@ DocAsk requires a specific Vector Search index to retrieve relevant document chu
 {
   "fields": [
     {
-      "numDimensions": 768,
+      "numDimensions": 3072,
       "path": "embedding",
       "similarity": "cosine",
       "type": "vector"
@@ -54,10 +54,16 @@ DocAsk requires a specific Vector Search index to retrieve relevant document chu
     {
       "path": "documentId",
       "type": "filter"
+    },
+    {
+      "path": "userId",
+      "type": "filter"
     }
   ]
 }
 ```
+
+`numDimensions` must match the embedding model: `gemini-embedding-2` returns 3072-dimensional vectors. If your index uses a different size, vector search returns no results. Run `npx tsx backend/scripts/verifyDimensionality.ts` to check the vectors already stored.
 
 ### 2. Environment Variables
 
@@ -71,14 +77,22 @@ MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/docask?ret
 PORT=3001
 NEXT_PUBLIC_API_URL=http://localhost:3001/api
 
-# Authentication Secrets
+# Authentication (required in production)
 JWT_SECRET=your_super_secret_jwt_key_here
 
 # Google Gemini Configuration
 GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_EMBEDDING_MODEL=text-embedding-004
 GEMINI_GENERATION_MODEL=gemini-3.6-flash
+
+# Optional
+# JWT_EXPIRES_IN=24h          # how long a login lasts
+# RETRIEVAL_MIN_SCORE=0.6     # minimum similarity for a chunk to count as relevant
+# TRUST_PROXY=1               # proxies in front of the server (Render adds one); see below
 ```
+
+- If `JWT_SECRET` is missing, the server starts with a random secret and logs a warning. Every restart then signs everyone out, so always set it in production.
+- If `GEMINI_API_KEY` is missing, the server stops at startup with a message naming the variable.
+- The rate limiter identifies users by IP address. Behind a hosting proxy such as Render, `TRUST_PROXY=1` (the default) makes it use the visitor's address instead of the proxy's. To check, open `/api/ip` on your deployed API: it should show your own public IP address. Set `TRUST_PROXY=false` when nothing sits in front of the server.
 
 ### 3. Installation
 
@@ -90,10 +104,11 @@ npm install
 
 ### 4. Running the Application
 
-To start both the Express backend and the Next.js frontend concurrently in development mode:
+Start the Express backend and the Next.js frontend in two terminals:
 
 ```bash
-npm run dev
+npm run server   # backend
+npm run dev      # frontend
 ```
 
 - The Frontend will be available at `http://localhost:9002` (or 3000 depending on availability).
@@ -105,9 +120,17 @@ npm run build
 npm run server
 ```
 
+### 5. Testing the Backend
+
+```bash
+npm run test:backend
+```
+
+The tests stub the database and Gemini, so they need neither MongoDB nor an API key.
+
 ## Authentication & RAG Flow
 
 1. **Authentication:** The frontend POSTs credentials to `/api/auth/login`. The Express backend hashes the password, compares it, and issues a signed JWT. The frontend stores this in `sessionStorage` and attaches it as a `Bearer` token to all subsequent API calls.
-2. **Ingestion:** A PDF is uploaded via `FormData`. The Express backend parses it, cleans the text, splits it into chunks of 1000 characters, generates vector embeddings in batches of 100 via Gemini, and saves them to MongoDB.
+2. **Ingestion:** A PDF is uploaded via `FormData`. The Express backend extracts each page's text with Mozilla's pdf.js, splits it into chunks of about 1000 characters with a 200-character overlap, generates vector embeddings in batches of 100 via Gemini, and saves them to MongoDB.
 3. **Retrieval (RAG):** When a user asks a question, the backend generates an embedding for the question, executes a `$vectorSearch` aggregation in MongoDB to find the 5 most semantically similar chunks, and checks answerability.
 4. **Generation:** The context chunks and the conversation history (last 10 messages) are injected into a LangChain prompt and sent to Gemini to generate a grounded, factual answer.

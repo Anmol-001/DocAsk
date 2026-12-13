@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "server": "tsx backend/server.ts"
+    "server": "tsx backend/server.ts",
+    "test:backend": "tsx --test backend/tests/*.test.ts"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
@@ -53,7 +54,7 @@
     "next": "^16.3.0",
     "patch-package": "^8.0.0",
     "pdf-lib": "^1.17.1",
-    "pdf-parse": "^1.1.1",
+    "pdfjs-dist": "~5.6.205",
     "playwright": "^1.62.1",
     "react": "^18.3.1",
     "react-day-picker": "^8.10.1",
@@ -75,7 +76,6 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^2.2.0",
     "@types/node": "^20",
-    "@types/pdf-parse": "^1.1.5",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "@types/supertest": "^7.2.1",

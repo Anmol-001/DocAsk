@@ -2,9 +2,7 @@ import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { User } from '../models/User';
-
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback_secret';
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '24h';
+import { getJwtExpiresIn, getJwtSecret } from '../config/auth';
 
 export const register = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -41,8 +39,8 @@ export const register = async (req: Request, res: Response): Promise<void> => {
     // Generate token so frontend auto-login works
     const token = jwt.sign(
       { sub: newUser._id.toString() },
-      JWT_SECRET,
-      { expiresIn: JWT_EXPIRES_IN as any, algorithm: 'HS256' }
+      getJwtSecret(),
+      { expiresIn: getJwtExpiresIn() as any, algorithm: 'HS256' }
     );
 
     // Return safe user data + token
@@ -89,8 +87,8 @@ export const login = async (req: Request, res: Response): Promise<void> => {
     // Explicit typing for expires in because jwt.sign requires specific types.
     const token = jwt.sign(
       { sub: user._id.toString() },
-      JWT_SECRET,
-      { expiresIn: JWT_EXPIRES_IN as any, algorithm: 'HS256' }
+      getJwtSecret(),
+      { expiresIn: getJwtExpiresIn() as any, algorithm: 'HS256' }
     );
 
     // Return token and safe user info

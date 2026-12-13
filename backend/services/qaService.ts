@@ -5,6 +5,19 @@ import { Message } from '../models/Message';
 import { DocumentModel } from '../models/Document';
 import mongoose from 'mongoose';
 import { z } from 'zod';
+import { requireEnv } from '../config/env';
+
+/**
+ * The most recent messages of a conversation, oldest first, for prompt context.
+ * (Sorting ascending before limiting returned the *first* messages instead, so follow-up
+ * questions lost their context once a conversation passed five exchanges.)
+ */
+export async function loadRecentHistory(conversationId: string, limit = 10) {
+  const newestFirst = await Message.find({ conversationId })
+    .sort({ createdAt: -1, _id: -1 })
+    .limit(limit);
+  return newestFirst.reverse();
+}
 
 export interface QAResponse {
   conversationId: string;
@@ -26,7 +39,7 @@ export class QAService {
     this.llm = new ChatGoogleGenerativeAI({
       model: modelName,
       temperature: 0,
-      apiKey: process.env.GEMINI_API_KEY
+      apiKey: requireEnv('GEMINI_API_KEY')
     });
   }
 
@@ -93,10 +106,8 @@ export class QAService {
 
     let answerableResult = { isAnswerable: false, reason: 'No context found' };
 
-    // Fetch conversation history (last 10 messages)
-    const history = await Message.find({ conversationId: activeConversationId })
-      .sort({ createdAt: 1 })
-      .limit(10); // Limit to prevent massive prompts
+    // Fetch conversation history (the 10 most recent messages, including the question just saved)
+    const history = await loadRecentHistory(activeConversationId!, 10);
 
     if (uniqueChunks.length > 0) {
       // 5. Answerability Check

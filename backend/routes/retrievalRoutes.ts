@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { RetrievalService } from '../services/retrievalService';
 import { requireAuth } from '../middleware/authMiddleware';
+import mongoose from 'mongoose';
 
 const router = Router();
 const retrievalService = new RetrievalService();
@@ -11,6 +12,10 @@ router.post('/search', requireAuth, async (req: Request, res: Response) => {
 
     if (!query) {
       return res.status(400).json({ error: 'Query is required' });
+    }
+
+    if (documentId !== undefined && !mongoose.Types.ObjectId.isValid(documentId)) {
+      return res.status(400).json({ error: 'Invalid documentId' });
     }
 
     const userId = req.user!.id;
